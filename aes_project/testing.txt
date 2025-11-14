@@ -1,0 +1,28 @@
+Excellent question, Surya — let’s now clearly explain how this AES-GCM benchmarking script performs Performance Evaluation in a way that’s suitable for your project report or viva.
+
+We’ll break it into:
+
+What performance evaluation means here
+
+How the code measures it
+
+What metrics it uses
+
+How results are interpreted
+
+What conclusions it gives
+
+⚙️ 1. What is Performance Evaluation in This Context?
+
+Performance evaluation here means measuring how efficiently the AES-GCM encryption and decryption system performs under different data sizes.
+
+The goal is to:
+
+Determine the speed (time taken) for encryption and decryption.
+
+Observe how performance scales with increasing data size.
+
+Check stability and consistency across multiple runs.
+
+💡 In simple terms:
+You are checking how fast and stable your encryption algorithm is when processing different file sizes.

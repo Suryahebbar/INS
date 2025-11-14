@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AES-GCM Encryption Tool</title>
+  <style>
+    :root{
+      --bg-start:#0f172a; --bg-end:#1e293b;
+      --card: rgba(255,255,255,0.03);
+      --card-border: rgba(148,163,184,0.15);
+      --text:#f1f5f9; --muted:#94a3b8; --label:#cbd5e1;
+      --accent:#0ea5e9; --accent-hover:#0284c7;
+      --success:#22c55e; --error:#ef4444;
+      --shadow:0 4px 24px rgba(0,0,0,0.4);
+      --radius:12px;
+      --transition: 0.25s ease;
+    }
+    * { box-sizing: border-box; }
+    html, body {height:100%; margin:0; padding:0;}
+    body{
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color:var(--text);
+      background: linear-gradient(135deg, var(--bg-start) 0%, var(--bg-end) 100%);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+    
+    .container{
+      max-width:1100px; 
+      margin:0 auto; 
+      padding:40px 24px 80px;
+    }
+    
+    /* Header */
+    header{
+      text-align:center; 
+      margin-bottom:48px;
+      padding-bottom:32px;
+      border-bottom: 1px solid var(--card-border);
+    }
+    .logo-wrapper{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      width:64px;
+      height:64px;
+      background: linear-gradient(135deg, rgba(14,165,233,0.1), rgba(59,130,246,0.1));
+      border-radius:16px;
+      margin-bottom:16px;
+      border: 1px solid rgba(14,165,233,0.2);
+    }
+    .hero-icon{
+      width:36px; 
+      height:36px; 
+      color:var(--accent);
+    }
+    .title{
+      font-size:32px; 
+      font-weight:700; 
+      margin:0 0 8px;
+      letter-spacing:-0.5px;
+    }
+    .subtitle{
+      color:var(--muted); 
+      font-size:16px;
+      margin:0 0 8px;
+      font-weight:400;
+    }
+    .tagline{
+      display:inline-block;
+      color:var(--accent); 
+      font-size:13px;
+      font-weight:500;
+      padding:6px 16px;
+      background: rgba(14,165,233,0.1);
+      border-radius:20px;
+      border: 1px solid rgba(14,165,233,0.2);
+    }
+
+    /* Grid Layout */
+    .main-grid{
+      display:grid; 
+      grid-template-columns:1fr; 
+      gap:24px; 
+      margin-bottom:48px;
+    }
+    @media (min-width: 960px){
+      .main-grid{ grid-template-columns: 1fr 1fr; }
+    }
+
+    /* Cards */
+    .card{
+      background:var(--card);
+      border:1px solid var(--card-border);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      padding:28px;
+      transition: border-color var(--transition);
+    }
+    .card:hover{ 
+      border-color: rgba(148,163,184,0.3);
+    }
+    
+    .card-header{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      margin-bottom:24px;
+      padding-bottom:16px;
+      border-bottom: 1px solid var(--card-border);
+    }
+    .card-icon{
+      font-size:24px;
+    }
+    .card-title{ 
+      margin:0; 
+      font-size:20px;
+      font-weight:600;
+      letter-spacing:-0.3px;
+    }
+
+    /* Form Elements */
+    .field{ 
+      margin-bottom:20px; 
+    }
+    .field:last-child{
+      margin-bottom:0;
+    }
+    label{ 
+      display:block; 
+      font-size:14px; 
+      margin-bottom:8px; 
+      color:var(--label);
+      font-weight:500;
+    }
+    .hint{ 
+      color:var(--muted); 
+      font-size:12px; 
+      margin-top:6px;
+      line-height:1.4;
+    }
+    
+    textarea{
+      width:100%; 
+      min-height:110px; 
+      resize:vertical; 
+      border-radius:10px; 
+      border:1px solid var(--card-border);
+      background: rgba(15,23,42,0.5); 
+      color:var(--text); 
+      padding:12px 14px; 
+      outline:none;
+      font-size:14px;
+      font-family: inherit;
+      transition: border-color var(--transition), background var(--transition);
+    }
+    textarea:focus{ 
+      border-color: var(--accent); 
+      background: rgba(15,23,42,0.7);
+    }
+    textarea::placeholder{
+      color:var(--muted);
+    }
+
+    .input-wrapper{
+      position:relative;
+    }
+    input[type="password"], 
+    input[type="text"]{
+      width:100%; 
+      border-radius:10px; 
+      border:1px solid var(--card-border);
+      background: rgba(15,23,42,0.5); 
+      color:var(--text); 
+      padding:12px 44px 12px 14px; 
+      outline:none;
+      font-size:14px;
+      transition: border-color var(--transition), background var(--transition);
+    }
+    input[type="file"]{
+      width:100%; 
+      border-radius:10px; 
+      border:1px solid var(--card-border);
+      background: rgba(15,23,42,0.5); 
+      color:var(--text); 
+      padding:10px 12px; 
+      outline:none;
+      font-size:14px;
+      cursor:pointer;
+      transition: border-color var(--transition), background var(--transition);
+    }
+    input:focus{ 
+      border-color: var(--accent);
+      background: rgba(15,23,42,0.7);
+    }
+    input::placeholder{
+      color:var(--muted);
+    }
+
+    /* Icon Buttons */
+    .icon-btn{
+      position:absolute; 
+      right:10px; 
+      top:50%; 
+      transform: translateY(-50%);
+      background: transparent; 
+      border:0; 
+      color:var(--muted); 
+      cursor:pointer; 
+      padding:6px 8px; 
+      border-radius:6px;
+      font-size:18px;
+      transition: color var(--transition), background var(--transition);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+    .icon-btn:hover{ 
+      color:var(--text); 
+      background: rgba(255,255,255,0.05); 
+    }
+
+    /* Buttons */
+    .btn{
+      display:inline-flex; 
+      align-items:center; 
+      justify-content:center;
+      gap:8px; 
+      cursor:pointer; 
+      border:none;
+      padding:13px 24px; 
+      border-radius:10px; 
+      font-weight:600;
+      font-size:14px;
+      color:#fff; 
+      transition: transform var(--transition), box-shadow var(--transition), opacity var(--transition);
+      background: var(--accent);
+      width:100%;
+      margin-top:8px;
+    }
+    .btn:hover:not(:disabled){ 
+      transform: translateY(-1px); 
+      box-shadow: 0 4px 16px rgba(14,165,233,0.4);
+      background: var(--accent-hover);
+    }
+    .btn:active:not(:disabled){
+      transform: translateY(0);
+    }
+    .btn:disabled{ 
+      opacity:0.5; 
+      cursor:not-allowed; 
+    }
+
+    .btn-success{
+      background: var(--success);
+    }
+    .btn-success:hover:not(:disabled){
+      background: #16a34a;
+      box-shadow: 0 4px 16px rgba(34,197,94,0.4);
+    }
+
+    /* Utility */
+    .hidden{ display:none !important; }
+    .mt-12{ margin-top:12px; }
+
+    /* Output Section */
+    .output-section{ 
+      display:none; 
+      margin-top:24px;
+      padding-top:24px;
+      border-top: 1px solid var(--card-border);
+      animation: fadeIn 0.4s ease; 
+    }
+    .output-section.show{ display:block; }
+
+    /* Status Pills */
+    .status-pill{ 
+      font-size:13px; 
+      padding:8px 14px; 
+      border-radius:8px; 
+      display:inline-flex; 
+      align-items:center; 
+      gap:8px;
+      font-weight:500;
+      margin-top:12px;
+    }
+    .status-pill.success{ 
+      color:#fff; 
+      background: var(--success);
+    }
+    .status-pill.error{ 
+      color:#fff; 
+      background: var(--error);
+    }
+
+    /* Spinner */
+    .spinner{ 
+      width:16px; 
+      height:16px; 
+      border:2px solid rgba(255,255,255,0.3); 
+      border-top-color:#fff; 
+      border-radius:50%; 
+      animation: spin 0.8s linear infinite; 
+    }
+    @keyframes spin{ to{ transform: rotate(360deg);} }
+    @keyframes fadeIn{ 
+      from{opacity:0; transform: translateY(10px);} 
+      to{opacity:1; transform: translateY(0);} 
+    }
+
+    .file-info{ 
+      font-size:12px; 
+      color:var(--muted); 
+      margin-top:6px;
+      background: rgba(14,165,233,0.05);
+      padding:6px 10px;
+      border-radius:6px;
+      border: 1px solid rgba(14,165,233,0.1);
+    }
+
+    /* Accordion */
+    .info-section{ 
+      margin-top:48px;
+      padding-top:32px;
+      border-top: 1px solid var(--card-border);
+    }
+    .section-title{
+      font-size:20px;
+      font-weight:600;
+      margin:0 0 20px;
+      color:var(--text);
+      letter-spacing:-0.3px;
+    }
+    details{ 
+      background:var(--card); 
+      border:1px solid var(--card-border); 
+      border-radius:10px; 
+      padding:16px 20px; 
+      box-shadow:0 2px 8px rgba(0,0,0,0.2); 
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      margin-bottom:12px;
+      transition: border-color var(--transition);
+    }
+    details:hover{
+      border-color: rgba(148,163,184,0.3);
+    }
+    summary{ 
+      cursor:pointer; 
+      font-weight:600;
+      font-size:15px;
+      color:var(--label);
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    summary:hover{
+      color:var(--text);
+    }
+    .detail-content{
+      margin-top:12px;
+      padding-top:12px;
+      border-top: 1px solid var(--card-border);
+      color:var(--muted);
+      font-size:14px;
+      line-height:1.7;
+    }
+    .kbd{ 
+      font-family: ui-monospace, monospace;
+      background: rgba(14,165,233,0.1); 
+      color:var(--accent);
+      padding:2px 8px; 
+      border-radius:4px; 
+      border:1px solid rgba(14,165,233,0.2);
+      font-size:13px;
+      font-weight:500;
+    }
+
+    /* Footer */
+    footer{ 
+      margin-top:48px;
+      padding-top:24px;
+      border-top: 1px solid var(--card-border);
+      text-align:center; 
+      color:var(--muted); 
+      font-size:13px;
+      line-height:1.6;
+    }
+    .footer-note{
+      margin:4px 0;
+    }
+
+    /* Toast */
+    .toast{ 
+      position: fixed; 
+      bottom: 24px; 
+      right: 24px; 
+      padding:14px 20px; 
+      border-radius:10px; 
+      background: rgba(15,23,42,0.95);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      color:#fff; 
+      box-shadow:0 8px 32px rgba(0,0,0,0.5);
+      border: 1px solid var(--card-border);
+      opacity:0; 
+      transform: translateY(10px); 
+      transition: all var(--transition);
+      z-index:1000;
+      font-size:14px;
+      font-weight:500;
+    }
+    .toast.show{ opacity:1; transform: translateY(0); }
+
+    /* Responsive */
+    @media (max-width: 640px){
+      .container{ padding:24px 16px 60px; }
+      .title{ font-size:26px; }
+      .card{ padding:20px; }
+      .main-grid{ gap:20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo-wrapper">
+        <svg class="hero-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M12 2a5 5 0 00-5 5v3H6a2 2 0 00-2 2v6a2 2 0 002 2h12a2 2 0 002-2v-6a2 2 0 00-2-2h-1V7a5 5 0 00-5-5zm-3 8V7a3 3 0 116 0v3H9z" fill="currentColor"/>
+        </svg>
+      </div>
+      <h1 class="title">AES-GCM Encryption Tool</h1>
+      <p class="subtitle">Password-Based Authenticated Encryption System</p>
+      <span class="tagline">Information & Network Security Project</span>
+    </header>
+
+    <div class="main-grid">
+      <!-- Encryption Panel -->
+      <section class="card">
+        <div class="card-header">
+          <span class="card-icon">🔒</span>
+          <h2 class="card-title">Encrypt</h2>
+        </div>
+        
+        <div class="field">
+          <label for="encMessage">Message</label>
+          <textarea id="encMessage" placeholder="Enter your message to encrypt..."></textarea>
+          <div class="hint">Enter text or select a file below</div>
+        </div>
+        
+        <div class="field">
+          <label for="encFile">File (optional)</label>
+          <input type="file" id="encFile" />
+          <div class="file-info hidden" id="encFileMeta"></div>
+        </div>
+        
+        <div class="field">
+          <label for="encPassword">Password</label>
+          <div class="input-wrapper">
+            <input type="password" id="encPassword" placeholder="Enter a strong password" />
+            <button class="icon-btn" id="encPwdToggle" type="button" title="Show/Hide Password" aria-label="Toggle password visibility">
+              <span id="encEyeIcon">👁️</span>
+            </button>
+          </div>
+          <div class="hint">Use a strong password - it cannot be recovered</div>
+        </div>
+        
+        <button class="btn" id="encryptBtn">
+          <span>Encrypt</span>
+          <span class="spinner hidden" id="encSpinner"></span>
+        </button>
+        
+        <div class="output-section" id="encOutput">
+          <div class="field">
+            <label>Encrypted Payload</label>
+            <div class="input-wrapper">
+              <textarea id="encResult" readonly></textarea>
+              <button class="icon-btn" id="copyEnc" type="button" title="Copy to clipboard" aria-label="Copy encrypted payload">
+                <span>📋</span>
+              </button>
+            </div>
+            <div class="hint">Save this payload securely. You'll need it and your password to decrypt.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Decryption Panel -->
+      <section class="card">
+        <div class="card-header">
+          <span class="card-icon">🔓</span>
+          <h2 class="card-title">Decrypt</h2>
+        </div>
+        
+        <div class="field">
+          <label for="decPayload">Encrypted Payload</label>
+          <textarea id="decPayload" placeholder="Paste the Base64 encrypted payload..."></textarea>
+          <div class="hint">Paste the encrypted payload or select a .b64 file</div>
+        </div>
+        
+        <div class="field">
+          <label for="decFile">Payload File (optional)</label>
+          <input type="file" id="decFile" accept=".b64,.txt" />
+          <div class="file-info hidden" id="decFileMeta"></div>
+        </div>
+        
+        <div class="field">
+          <label for="decPassword">Password</label>
+          <div class="input-wrapper">
+            <input type="password" id="decPassword" placeholder="Enter your password" />
+            <button class="icon-btn" id="decPwdToggle" type="button" title="Show/Hide Password" aria-label="Toggle password visibility">
+              <span id="decEyeIcon">👁️</span>
+            </button>
+          </div>
+          <div class="hint">Enter the same password used for encryption</div>
+        </div>
+        
+        <button class="btn btn-success" id="decryptBtn">
+          <span>Decrypt</span>
+          <span class="spinner hidden" id="decSpinner"></span>
+        </button>
+        
+        <div class="output-section" id="decOutput">
+          <div class="field">
+            <label>Decrypted Message</label>
+            <textarea id="decResult" readonly></textarea>
+            <button class="btn mt-12 hidden" id="downloadBtn">
+              ⬇️ Download Decrypted File
+            </button>
+            <span class="status-pill success hidden" id="successMsg">
+              ✓ Successfully decrypted
+            </span>
+            <span class="status-pill error hidden" id="errorMsg">
+              ✗ Decryption failed
+            </span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Information Section -->
+    <div class="info-section">
+      <h3 class="section-title">Technical Information</h3>
+      
+      <details>
+        <summary>How It Works</summary>
+        <div class="detail-content">
+          <strong>Encryption Process:</strong><br/>
+          1. Generate random <span class="kbd">16-byte salt</span> and <span class="kbd">12-byte nonce</span><br/>
+          2. Derive <span class="kbd">256-bit AES key</span> using PBKDF2-HMAC-SHA256 (<span class="kbd">200,000 iterations</span>)<br/>
+          3. Encrypt plaintext using <span class="kbd">AES-256-GCM</span> (provides confidentiality + integrity)<br/>
+          4. Combine: <span class="kbd">salt || nonce || ciphertext</span> and encode as Base64<br/><br/>
+          
+          <strong>Decryption Process:</strong><br/>
+          Reverse the process using the same password. AES-GCM automatically verifies data integrity.
+        </div>
+      </details>
+      
+      <details>
+        <summary>Technical Specifications</summary>
+        <div class="detail-content">
+          <strong>Algorithm:</strong> AES-256-GCM (Authenticated Encryption)<br/>
+          <strong>Key Derivation:</strong> PBKDF2-HMAC-SHA256<br/>
+          <strong>Iterations:</strong> 200,000 (protects against brute-force attacks)<br/>
+          <strong>Salt Size:</strong> 16 bytes (random per encryption)<br/>
+          <strong>Nonce Size:</strong> 12 bytes (random per encryption)<br/>
+          <strong>Key Length:</strong> 256 bits<br/>
+          <strong>Output Format:</strong> Base64(SALT || NONCE || CIPHERTEXT)
+        </div>
+      </details>
+      
+      <details>
+        <summary>Security Considerations</summary>
+        <div class="detail-content">
+          <strong>Best Practices:</strong><br/>
+          • Use strong, unique passwords (minimum 12+ characters)<br/>
+          • Store passwords and encrypted payloads separately<br/>
+          • Keep encrypted payloads in secure locations<br/>
+          • Password cannot be recovered if lost<br/><br/>
+          
+          <strong>Security Features:</strong><br/>
+          • All encryption happens locally in your browser<br/>
+          • No data is transmitted to any server<br/>
+          • Authenticated encryption prevents tampering<br/>
+          • High iteration count resists brute-force attacks<br/>
+          • Random salt prevents rainbow table attacks
+        </div>
+      </details>
+    </div>
+
+    <footer>
+      <div class="footer-note"><strong>Educational Project</strong> - For demonstration and learning purposes</div>
+      <div class="footer-note">All cryptographic operations are performed locally in your browser. No data is transmitted or stored on any server.</div>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+  // Constants
+  const SALT_SIZE = 16;
+  const NONCE_SIZE = 12;
+  const ITERATIONS = 200000;
+  const KEY_LENGTH = 256;
+
+  const enc = new TextEncoder();
+  const dec = new TextDecoder();
+
+  // Toast notification
+  function showToast(msg){
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 3000);
+  }
+
+  // Password visibility toggle
+  function togglePassword(inputId, iconId){
+    const input = document.getElementById(inputId);
+    const icon = document.getElementById(iconId);
+    if (input.type === 'password') {
+      input.type = 'text';
+      icon.textContent = '🙈';
+    } else {
+      input.type = 'password';
+      icon.textContent = '👁️';
+    }
+  }
+
+  // Base64 encoding/decoding
+  function bytesToBase64(bytes){
+    let binary = '';
+    const chunk = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunk){
+      binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(binary);
+  }
+
+  function base64ToBytes(b64){
+    const binary = atob(b64);
+    const len = binary.length;
+    const bytes = new Uint8Array(len);
+    for (let i = 0; i < len; i++) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    return bytes;
+  }
+
+  // Key derivation
+  async function deriveKey(password, salt, usages){
+    const keyMaterial = await crypto.subtle.importKey(
+      'raw', 
+      enc.encode(password), 
+      'PBKDF2', 
+      false, 
+      ['deriveBits']
+    );
+    
+    const keyBits = await crypto.subtle.deriveBits(
+      { 
+        name: 'PBKDF2', 
+        salt: salt, 
+        iterations: ITERATIONS, 
+        hash: 'SHA-256' 
+      },
+      keyMaterial, 
+      KEY_LENGTH
+    );
+    
+    return await crypto.subtle.importKey(
+      'raw', 
+      keyBits, 
+      { name: 'AES-GCM' }, 
+      false, 
+      usages
+    );
+  }
+
+  // Encryption
+  async function encryptMessage(plaintextBytes, password){
+    const salt = crypto.getRandomValues(new Uint8Array(SALT_SIZE));
+    const key = await deriveKey(password, salt, ['encrypt']);
+    const iv = crypto.getRandomValues(new Uint8Array(NONCE_SIZE));
+    
+    const ciphertext = await crypto.subtle.encrypt(
+      { name: 'AES-GCM', iv: iv }, 
+      key, 
+      plaintextBytes
+    );
+    
+    const payload = new Uint8Array(SALT_SIZE + NONCE_SIZE + ciphertext.byteLength);
+    payload.set(salt, 0);
+    payload.set(iv, SALT_SIZE);
+    payload.set(new Uint8Array(ciphertext), SALT_SIZE + NONCE_SIZE);
+    
+    return bytesToBase64(payload);
+  }
+
+  // Decryption
+  async function decryptMessage(payloadB64, password){
+    let payload;
+    try {
+      payload = base64ToBytes(payloadB64.trim());
+    } catch(e) {
+      throw new Error('Invalid Base64 format');
+    }
+    
+    if (payload.length < SALT_SIZE + NONCE_SIZE + 16) {
+      throw new Error('Payload too short or corrupted');
+    }
+    
+    const salt = payload.slice(0, SALT_SIZE);
+    const iv = payload.slice(SALT_SIZE, SALT_SIZE + NONCE_SIZE);
+    const ciphertext = payload.slice(SALT_SIZE + NONCE_SIZE);
+    
+    const key = await deriveKey(password, salt, ['decrypt']);
+    
+    try {
+      const plaintext = await crypto.subtle.decrypt(
+        { name: 'AES-GCM', iv: iv }, 
+        key, 
+        ciphertext
+      );
+      return new Uint8Array(plaintext);
+    } catch(err) {
+      throw new Error('Authentication failed: incorrect password or corrupted data');
+    }
+  }
+
+  // UI Elements
+  const encMessage = document.getElementById('encMessage');
+  const encFile = document.getElementById('encFile');
+  const encFileMeta = document.getElementById('encFileMeta');
+  const encPassword = document.getElementById('encPassword');
+  const encryptBtn = document.getElementById('encryptBtn');
+  const encSpinner = document.getElementById('encSpinner');
+  const encOutput = document.getElementById('encOutput');
+  const encResult = document.getElementById('encResult');
+  const copyEnc = document.getElementById('copyEnc');
+
+  const decPayload = document.getElementById('decPayload');
+  const decFile = document.getElementById('decFile');
+  const decFileMeta = document.getElementById('decFileMeta');
+  const decPassword = document.getElementById('decPassword');
+  const decryptBtn = document.getElementById('decryptBtn');
+  const decSpinner = document.getElementById('decSpinner');
+  const decOutput = document.getElementById('decOutput');
+  const decResult = document.getElementById('decResult');
+  const downloadBtn = document.getElementById('downloadBtn');
+  const successMsg = document.getElementById('successMsg');
+  const errorMsg = document.getElementById('errorMsg');
+
+  // Password toggle handlers
+  document.getElementById('encPwdToggle').addEventListener('click', () => {
+    togglePassword('encPassword', 'encEyeIcon');
+  });
+  
+  document.getElementById('decPwdToggle').addEventListener('click', () => {
+    togglePassword('decPassword', 'decEyeIcon');
+  });
+
+  // File selection handlers
+  encFile.addEventListener('change', () => {
+    if (encFile.files && encFile.files[0]) {
+      const file = encFile.files[0];
+      encFileMeta.textContent = `${file.name} (${(file.size / 1024).toFixed(2)} KB)`;
+      encFileMeta.style.display = 'block';
+    } else {
+      encFileMeta.style.display = 'none';
+    }
+  });
+
+  decFile.addEventListener('change', async () => {
+    if (decFile.files && decFile.files[0]) {
+      const file = decFile.files[0];
+      decFileMeta.textContent = `${file.name} (${(file.size / 1024).toFixed(2)} KB)`;
+      decFileMeta.style.display = 'block';
+      const text = await file.text();
+      decPayload.value = text.trim();
+    } else {
+      decFileMeta.style.display = 'none';
+    }
+  });
+
+  // Copy to clipboard
+  copyEnc.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(encResult.value);
+      showToast('✓ Encrypted payload copied to clipboard');
+    } catch(e) {
+      showToast('✗ Failed to copy to clipboard');
+    }
+  });
+
+  // Encrypt handler
+  encryptBtn.addEventListener('click', async () => {
+    const pwd = encPassword.value;
+    
+    if (!pwd) {
+      showToast('⚠ Password is required');
+      return;
+    }
+
+    let bytes = null;
+    
+    if (encFile.files && encFile.files[0]) {
+      const file = encFile.files[0];
+      const buffer = await file.arrayBuffer();
+      bytes = new Uint8Array(buffer);
+    } else if (encMessage.value.trim().length) {
+      bytes = enc.encode(encMessage.value);
+    } else {
+      showToast('⚠ Enter a message or select a file');
+      return;
+    }
+
+    encryptBtn.disabled = true;
+    encSpinner.style.display = 'inline-block';
+    
+    try {
+      const encrypted = await encryptMessage(bytes, pwd);
+      encResult.value = encrypted;
+      encOutput.classList.add('show');
+      showToast('Encryption complete');
+    } catch(e) {
+      showToast('Encryption error');
+    } finally {
+      encryptBtn.disabled = false;
+      encSpinner.style.display = 'none';
+    }
+
+    // reset any previous status pills
+    successMsg.style.display = 'none';
+    errorMsg.style.display = 'none';
+  });
+
+  // Decrypt handler
+  decryptBtn.addEventListener('click', async () => {
+    successMsg.style.display = 'none';
+    errorMsg.style.display = 'none';
+    downloadBtn.style.display = 'none';
+
+    const pwd = decPassword.value;
+    let payload = decPayload.value.trim();
+    if (decFile.files && decFile.files[0] && !payload){
+      payload = await decFile.files[0].text();
+    }
+    if (!pwd){ showToast('⚠ Password is required'); return; }
+    if (!payload){ showToast('⚠ Paste a payload or choose a file'); return; }
+
+    decryptBtn.disabled = true; 
+    decSpinner.style.display = 'inline-block';
+    try {
+      const bytes = await decryptMessage(payload, pwd);
+      let text;
+      try { 
+        text = dec.decode(bytes);
+      } catch {
+        text = null;
+      }
+
+      if (text !== null && /^[\s\S]*$/.test(text)){
+        decResult.value = text;
+        downloadBtn.style.display = 'none';
+      } else {
+        decResult.value = '[Binary data decrypted]';
+        let name = 'decrypted.bin';
+        if (decFile.files && decFile.files[0]){
+          const n = decFile.files[0].name;
+          name = n.endsWith('.b64') ? n.slice(0, -4) : `decrypted-${n}`;
+        }
+        downloadBtn.style.display = 'inline-flex';
+        downloadBtn.onclick = () => {
+          const blob = new Blob([bytes], {type:'application/octet-stream'});
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+          URL.revokeObjectURL(url);
+        };
+      }
+      decOutput.classList.add('show');
+      successMsg.style.display = 'inline-flex';
+      showToast('Decryption complete');
+    } catch(e) {
+      decResult.value = '';
+      decOutput.classList.add('show');
+      errorMsg.style.display = 'inline-flex';
+      showToast(e.message || 'Decryption error');
+    } finally {
+      decryptBtn.disabled = false;
+      decSpinner.style.display = 'none';
+    }
+  });
+  </script>
+</body>
+</html>
